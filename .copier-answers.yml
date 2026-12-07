@@ -5,7 +5,7 @@ extra_test_command: ''
 has_image: true
 image_name: ''
 image_push_main: false
-image_test_command: bin/image-test "$IMAGE_REF"
+image_test_command: bash bin/image-test "$IMAGE_REF"
 image_test_postgres: false
 language: node
 node_format_check: true

@@ -52,7 +52,7 @@ tasks:
       - docker build -t app-test:dev .
       - |
         export IMAGE_REF=app-test:dev
-        bin/image-test "$IMAGE_REF"
+        bash bin/image-test "$IMAGE_REF"
 
   format:
     desc: prettier --write on the whole repo (the repo's own prettier; npm ci first)
