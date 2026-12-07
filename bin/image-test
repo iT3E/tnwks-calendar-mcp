@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Test the image before a push: start it as the cluster runs it (no network,
+# read-only root, uid 1000, /tmp as tmpfs, HTTP mode) with a key of a service
+# account that does not exist, then list the tools over MCP and check them
+# against test/tools.mjs (test/tools-list.mjs). It needs Docker only, and no
+# credential: tools/list makes no Google call.
+set -euo pipefail
+ref="${1:?usage: bin/image-test IMAGE_REF}"
+here="$(cd "$(dirname "$0")/.." && pwd)"
+name="calendar-test-$$"
+work="$(mktemp -d)"
+cleanup() {
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    echo "--- log of the server" >&2
+    docker logs "$name" >&2 || true
+  fi
+  docker rm -f "$name" >/dev/null 2>&1 || true
+  rm -rf "$work"
+  exit "$status"
+}
+trap cleanup EXIT
+
+# The server starts only with a key. test/fake-key.mjs makes one in the image,
+# with a fresh RSA key and no account behind it.
+docker run --rm --network none --user 1000:1000 -v "$here/test:/test:ro" \
+  --entrypoint node "$ref" /test/fake-key.mjs >"$work/key.json"
+chmod 0755 "$work"
+chmod 0644 "$work/key.json"
+
+docker run -d --name "$name" --network none --read-only --user 1000:1000 \
+  --tmpfs /tmp:size=64m -v "$work/key.json:/run/key/key.json:ro" \
+  -e GOOGLE_SERVICE_ACCOUNT_KEY=/run/key/key.json "$ref" >/dev/null
+
+# The client runs in the network namespace of the server: no network is opened.
+docker run --rm --network "container:$name" --user 1000:1000 -v "$here/test:/test:ro" \
+  --entrypoint node "$ref" /test/tools-list.mjs

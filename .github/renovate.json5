@@ -1,0 +1,34 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  // The app-repo presets from iT3E/github-workflows (renovate/), at the
+  // release app-repo-template pins (the one the workflow callers use); a
+  // template update moves the pin. Repo-only rules go below the extends;
+  // copier update keeps them.
+  extends: [
+    "github>iT3E/github-workflows//renovate/default.json5#v1.11.3",
+    "github>iT3E/github-workflows//renovate/node.json5#v1.11.3",
+  ],
+  customManagers: [
+    {
+      // The upstream release the Dockerfile builds: the tag and its commit, on
+      // the two ARG lines after the # renovate: comment. One PR moves both.
+      customType: "regex",
+      description: "The upstream release of google-calendar-mcp in the Dockerfile",
+      managerFilePatterns: ["/(^|/)Dockerfile$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nARG UPSTREAM_VERSION=(?<currentValue>\\S+)\\nARG UPSTREAM_COMMIT=(?<currentDigest>[0-9a-f]{40})\\n",
+      ],
+    },
+  ],
+  packageRules: [
+    {
+      // The server holds the key of the family calendar. A person reads the
+      // changes of each release before it merges (README "The pins and their
+      // updates"), and Renovate waits 7 days for it.
+      description: "google-calendar-mcp releases: 7 days, then a review",
+      matchDepNames: ["nspady/google-calendar-mcp"],
+      minimumReleaseAge: "7 days",
+      automerge: false,
+    },
+  ],
+}
