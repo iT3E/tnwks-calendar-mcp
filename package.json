@@ -1,0 +1,18 @@
+{
+  "name": "tnwks-calendar-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The image of google-calendar-mcp for the household agent, over Streamable HTTP with the tools of one gateway route.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "build": "node --check test/tools-list.mjs && node --check test/fake-key.mjs"
+  },
+  "devDependencies": {
+    "prettier": "3.10.1"
+  }
+}
