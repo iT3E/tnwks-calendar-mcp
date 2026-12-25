@@ -13,6 +13,6 @@
     "build": "node --check test/tools-list.mjs && node --check test/fake-key.mjs"
   },
   "devDependencies": {
-    "prettier": "3.10.1"
+    "prettier": "3.10.3"
   }
 }
