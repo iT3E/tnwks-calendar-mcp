@@ -10,7 +10,7 @@
 ARG UPSTREAM_VERSION=v2.8.1
 ARG UPSTREAM_COMMIT=29a7090d17175745c2b3a9aa10d0ff464432f3ca
 
-FROM docker.io/library/node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS build
+FROM docker.io/library/node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS build
 ARG UPSTREAM_COMMIT
 ADD https://github.com/nspady/google-calendar-mcp.git#${UPSTREAM_COMMIT} /src
 WORKDIR /src
@@ -22,7 +22,7 @@ RUN npm ci --ignore-scripts --no-audit --no-fund \
  && npm prune --omit=dev --ignore-scripts --no-audit --no-fund \
  && npm cache clean --force && rm -rf /root/.npm
 
-FROM docker.io/library/node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4
+FROM docker.io/library/node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
 
 ARG VERSION=dev
 ARG REVISION=unknown
